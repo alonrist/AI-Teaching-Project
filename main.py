@@ -1,4 +1,3 @@
-import os
 import re
 from pathlib import Path
 from fastapi import FastAPI, Request
@@ -10,13 +9,32 @@ from parser import parse_file, parse_catalog, extract_title
 
 app = FastAPI(title="AI Teaching Project")
 
-BASE_DIR = Path(__file__).parent
-CONTENT_DIR = BASE_DIR / "content"
+BASE_DIR = Path(__file__).parent.resolve()
+CONTENT_DIR = (BASE_DIR / "content").resolve()
 
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 _article_cache = {}
+
+
+def _is_safe_path(base: Path, target: Path) -> bool:
+    """Ensure target path stays within base directory (path traversal protection)."""
+    try:
+        resolved = target.resolve()
+        return str(resolved).startswith(str(base))
+    except (ValueError, OSError):
+        return False
+
+
+def _sanitize_file_num(file_num: str) -> str:
+    """Reject file_num values that attempt path traversal."""
+    if not file_num:
+        return ""
+    # Only allow digits (00-99) - reject anything with path separators or dots
+    if not re.match(r"^\d{1,4}$", file_num):
+        return ""
+    return file_num
 
 
 def _get_sorted_files(cat_path: Path) -> list:
@@ -53,13 +71,17 @@ async def category(request: Request, slug: str):
         return HTMLResponse("Category not found", status_code=404)
 
     meta = CATEGORIES[slug]
-    cat_path = CONTENT_DIR / meta.get("path", "")
+    cat_path = (CONTENT_DIR / meta.get("path", "")).resolve()
 
     if meta.get("path") == "":
         cat_path = CONTENT_DIR
 
+    # Ensure we stay within content directory
+    if not _is_safe_path(CONTENT_DIR, cat_path):
+        return HTMLResponse("Access denied", status_code=403)
+
     # Parse catalog file
-    catalog_file = cat_path / "00-目录.txt"
+    catalog_file = (cat_path / "00-目录.txt").resolve()
     if catalog_file.exists():
         files = parse_catalog(catalog_file)
     else:
@@ -87,8 +109,13 @@ async def article(request: Request, slug: str, file_num: str):
     if slug not in CATEGORIES:
         return HTMLResponse("Category not found", status_code=404)
 
+    # Reject path traversal attempts
+    file_num = _sanitize_file_num(file_num)
+    if not file_num:
+        return HTMLResponse("Invalid file number", status_code=400)
+
     meta = CATEGORIES[slug]
-    cat_path = CONTENT_DIR / meta.get("path", "")
+    cat_path = (CONTENT_DIR / meta.get("path", "")).resolve()
 
     if meta.get("path") == "":
         cat_path = CONTENT_DIR
@@ -96,9 +123,13 @@ async def article(request: Request, slug: str, file_num: str):
     # Find the file matching the file_num prefix
     matches = list(cat_path.glob(f"{file_num}-*.txt"))
     if not matches:
-        return HTMLResponse(f"File not found: {file_num}-*.txt in {cat_path}", status_code=404)
+        return HTMLResponse("Not found", status_code=404)
 
-    filepath = matches[0]
+    filepath = matches[0].resolve()
+    # Double-check resolved path is within content directory
+    if not _is_safe_path(CONTENT_DIR, filepath):
+        return HTMLResponse("Access denied", status_code=403)
+
     cache_key = str(filepath)
 
     # Parse content with caching
