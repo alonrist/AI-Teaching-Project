@@ -82,6 +82,8 @@ async def category(request: Request, slug: str):
 
     # Parse catalog file
     catalog_file = (cat_path / "00-目录.txt").resolve()
+    if not _is_safe_path(CONTENT_DIR, catalog_file):
+        return HTMLResponse("Access denied", status_code=403)
     if catalog_file.exists():
         files = parse_catalog(catalog_file)
     else:
