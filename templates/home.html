@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}首页{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1 class="hero-title">Claude Code 学习指南</h1>
+    <p class="hero-subtitle">从入门到熟练，按优先级排列的完整学习路线</p>
+    <p class="hero-hint">点击任意卡片开始学习 ↓</p>
+</section>
+
+<section class="card-grid">
+    {% for card in cards %}
+    <a href="/category/{{ card.slug }}" class="card card-{{ card.color }}">
+        <div class="card-icon">{{ card.icon }}</div>
+        <div class="card-body">
+            <h2 class="card-title">{{ card.title }}</h2>
+            <p class="card-desc">{{ card.description }}</p>
+        </div>
+        <div class="card-footer">
+            <span class="card-count">{{ card.file_count }} 篇文档</span>
+            <span class="card-arrow">→</span>
+        </div>
+    </a>
+    {% endfor %}
+</section>
+
+<section class="info-section">
+    <h2>💡 使用提示</h2>
+    <div class="info-grid">
+        <div class="info-card">
+            <span class="info-icon">🔖</span>
+            <strong>按顺序学</strong>
+            <p>卡片从左到右、从上到下按推荐学习顺序排列</p>
+        </div>
+        <div class="info-card">
+            <span class="info-icon">🌓</span>
+            <strong>暗黑模式</strong>
+            <p>点击右上角按钮切换亮色/暗色主题</p>
+        </div>
+        <div class="info-card">
+            <span class="info-icon">📱</span>
+            <strong>响应式设计</strong>
+            <p>手机和电脑都能获得良好的阅读体验</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ category.title }}{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb">
+    <a href="/">🏠 首页</a>
+    <span class="breadcrumb-sep">›</span>
+    <span>{{ category.icon }} {{ category.title }}</span>
+</nav>
+
+<header class="category-header">
+    <span class="category-icon-large">{{ category.icon }}</span>
+    <div>
+        <h1>{{ category.title }}</h1>
+        <p class="category-desc">{{ category.description }}</p>
+    </div>
+</header>
+
+<div class="file-list-container">
+    <h2 class="file-list-title">文档列表</h2>
+    <ul class="file-list">
+        {% for file in files %}
+        <li>
+            <a href="/category/{{ slug }}/{{ file.num }}" class="file-item">
+                <span class="file-num">{{ file.num }}</span>
+                <div class="file-info">
+                    <strong class="file-title">{{ file.title }}</strong>
+                    {% if file.description %}
+                    <span class="file-desc">{{ file.description }}</span>
+                    {% endif %}
+                </div>
+                <span class="file-arrow">→</span>
+            </a>
+        </li>
+        {% else %}
+        <li class="file-empty">
+            <p>暂无文档。请运行 <code>python copy_content.py</code> 导入教学文件。</p>
+        </li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

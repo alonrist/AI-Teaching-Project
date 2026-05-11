@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Teaching{% endblock %} — Claude Code 学习指南</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">📚 Claude Code 学习指南</a>
+            <div class="nav-links">
+                <a href="/" class="nav-link">首页</a>
+            </div>
+            <button id="theme-toggle" class="theme-toggle" aria-label="切换暗色模式" title="切换暗色模式">
+                <span class="icon-light">☀️</span>
+                <span class="icon-dark">🌙</span>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>AI Teaching Project — 面向 AI 新手的 Claude Code 完整学习指南</p>
+            <p class="footer-meta">共 8 个模块 · 31 篇教学文档</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/theme.js"></script>
+</body>
+</html>

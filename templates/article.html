@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<nav class="breadcrumb">
+    <a href="/">🏠 首页</a>
+    <span class="breadcrumb-sep">›</span>
+    <a href="/category/{{ category_slug }}">{{ category_title }}</a>
+    <span class="breadcrumb-sep">›</span>
+    <span>{{ title }}</span>
+</nav>
+
+<article class="article-content">
+    {{ content|safe }}
+</article>
+
+<nav class="article-nav">
+    <div class="article-nav-left">
+        {% if prev_url %}
+        <a href="{{ prev_url }}" class="nav-link-prev">← {{ prev_title }}</a>
+        {% endif %}
+    </div>
+    <div class="article-nav-right">
+        {% if next_url %}
+        <a href="{{ next_url }}" class="nav-link-next">{{ next_title }} →</a>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="back-link">
+    <a href="/category/{{ category_slug }}">← 返回文档列表</a>
+</div>
+{% endblock %}
